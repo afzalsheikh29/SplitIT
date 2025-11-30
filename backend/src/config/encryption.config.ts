@@ -1,0 +1,1 @@
+﻿// encryption config placeholder\n

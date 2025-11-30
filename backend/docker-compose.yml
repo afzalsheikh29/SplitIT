@@ -1,0 +1,40 @@
+﻿version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: splitit-postgres
+    environment:
+      POSTGRES_DB: splitit_dev
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: splitit
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: .
+    container_name: splitit-backend
+    environment:
+      DATABASE_URL: postgresql://postgres:splitit@postgres:5432/splitit_dev
+    ports:
+      - "3001:3001"
+    depends_on:
+      - postgres
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+  worker:
+    build: .
+    container_name: splitit-worker
+    command: npm run worker
+    environment:
+      DATABASE_URL: postgresql://postgres:splitit@postgres:5432/splitit_dev
+    depends_on:
+      - postgres
+      - backend
+
+volumes:
+  postgres_data:

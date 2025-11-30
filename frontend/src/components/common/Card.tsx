@@ -1,0 +1,18 @@
+import React from "react";
+
+interface CardProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+const Card: React.FC<CardProps> = ({ children, className = "" }) => {
+  return (
+    <div
+      className={`bg-card border-2 border-border rounded-xl shadow-sm ${className}`}
+    >
+      {children}
+    </div>
+  );
+};
+
+export default Card;

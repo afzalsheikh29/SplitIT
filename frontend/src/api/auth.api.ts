@@ -1,0 +1,35 @@
+import axiosInstance from "./axios.config";
+
+export interface RegisterData {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+}
+
+export interface LoginData {
+  email: string;
+  password: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: {
+    id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+  };
+}
+
+export const authAPI = {
+  register: async (data: RegisterData): Promise<AuthResponse> => {
+    const response = await axiosInstance.post("/auth/register", data);
+    return response.data;
+  },
+
+  login: async (data: LoginData): Promise<AuthResponse> => {
+    const response = await axiosInstance.post("/auth/login", data);
+    return response.data;
+  },
+};
