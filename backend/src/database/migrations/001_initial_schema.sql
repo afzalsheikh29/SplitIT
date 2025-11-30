@@ -213,3 +213,26 @@ CREATE INDEX IF NOT EXISTS idx_transactions_user_id
   ON transactions(user_id);
 CREATE INDEX IF NOT EXISTS idx_transactions_created_at
   ON transactions(created_at);
+
+
+CREATE TABLE IF NOT EXISTS income_events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
+  source_id UUID,
+  amount DECIMAL NOT NULL,
+  category VARCHAR,
+  status VARCHAR DEFAULT 'received',
+  description TEXT,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS income_sources (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
+  source_name VARCHAR NOT NULL,
+  source_type VARCHAR,
+  is_active BOOL DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_income_events_user_id ON income_events(user_id);

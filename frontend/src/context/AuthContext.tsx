@@ -5,7 +5,12 @@ import React, {
   useEffect,
   ReactNode,
 } from "react";
-import { authAPI, LoginData, RegisterData } from "../api/auth.api";
+import {
+  authAPI,
+  AuthResponse,
+  LoginData,
+  RegisterData,
+} from "../api/auth.api";
 import toast from "react-hot-toast";
 
 interface User {
@@ -29,6 +34,29 @@ export const AuthContext = createContext<AuthContextType | undefined>(
   undefined
 );
 
+// Helper: map backend user (snake_case or camelCase) to our User shape
+// This handles different API response formats gracefully
+const mapUser = (raw: any): User => {
+  if (!raw) {
+    return { id: "", email: "", firstName: "", lastName: "" };
+  }
+
+  return {
+    id: raw.id ?? raw.userId ?? "",
+    email: raw.email ?? "",
+    firstName:
+      raw.firstName ??
+      raw.first_name ??
+      (raw.name ? String(raw.name).split(" ")[0] : "") ??
+      "",
+    lastName:
+      raw.lastName ??
+      raw.last_name ??
+      (raw.name ? String(raw.name).split(" ").slice(1).join(" ") : "") ??
+      "",
+  };
+};
+
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
@@ -36,43 +64,74 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Load from localStorage on mount
   useEffect(() => {
-    // Check for existing session on mount
     const storedToken = localStorage.getItem("auth_token");
-    const storedUser = localStorage.getItem("user");
+    const storedUserRaw = localStorage.getItem("user");
 
-    if (storedToken && storedUser) {
+    if (storedToken) {
       setToken(storedToken);
-      setUser(JSON.parse(storedUser));
     }
+
+    if (storedUserRaw) {
+      try {
+        const parsed = JSON.parse(storedUserRaw);
+        setUser(mapUser(parsed));
+      } catch (err) {
+        console.warn("Failed to parse stored user:", err);
+        localStorage.removeItem("user");
+      }
+    }
+
     setIsLoading(false);
   }, []);
 
   const login = async (data: LoginData) => {
     try {
-      const response = await authAPI.login(data);
+      setIsLoading(true);
+      const response: AuthResponse = await authAPI.login(data);
+
+      // Map response user to our User interface
+      const mappedUser = mapUser(response.user ?? response);
+
       setToken(response.token);
-      setUser(response.user);
+      setUser(mappedUser);
+
+      // Persist using consistent keys
       localStorage.setItem("auth_token", response.token);
-      localStorage.setItem("user", JSON.stringify(response.user));
+      localStorage.setItem("user", JSON.stringify(mappedUser));
+
       toast.success("Login successful!");
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "Login failed");
+      const errorMessage = error?.response?.data?.message || "Login failed";
+      toast.error(errorMessage);
       throw error;
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const register = async (data: RegisterData) => {
     try {
-      const response = await authAPI.register(data);
+      setIsLoading(true);
+      const response: AuthResponse = await authAPI.register(data);
+
+      const mappedUser = mapUser(response.user ?? response);
+
       setToken(response.token);
-      setUser(response.user);
+      setUser(mappedUser);
+
       localStorage.setItem("auth_token", response.token);
-      localStorage.setItem("user", JSON.stringify(response.user));
+      localStorage.setItem("user", JSON.stringify(mappedUser));
+
       toast.success("Registration successful!");
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "Registration failed");
+      const errorMessage =
+        error?.response?.data?.message || "Registration failed";
+      toast.error(errorMessage);
       throw error;
+    } finally {
+      setIsLoading(false);
     }
   };
 

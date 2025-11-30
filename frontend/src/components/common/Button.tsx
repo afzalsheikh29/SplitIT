@@ -1,7 +1,7 @@
 import React from "react";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "outline";
+  variant?: "primary" | "secondary" | "outline" | "blank" | "black";
   isLoading?: boolean;
   children: React.ReactNode;
 }
@@ -16,10 +16,12 @@ const Button: React.FC<ButtonProps> = ({
   const baseStyles =
     "px-4 py-2 rounded-lg font-medium transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center";
 
-  const variants = {
+  const variants: Record<NonNullable<ButtonProps["variant"]>, string> = {
     primary: "bg-primary text-primary-foreground hover:bg-primary/90",
     secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
     outline: "border-2 border-border text-foreground hover:bg-accent",
+    blank: "bg-transparent text-white border border-white hover:bg-white/10",
+    black: "bg-black text-white hover:bg-gray-900", // same as ManageTransactions
   };
 
   return (

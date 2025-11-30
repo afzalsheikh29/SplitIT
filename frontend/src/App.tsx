@@ -1,68 +1,52 @@
 import React from "react";
-import {
-  BrowserRouter as Router,
-  Routes,
-  Route,
-  Navigate,
-} from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "react-hot-toast";
-import { AuthProvider, useAuth } from "./context/AuthContext";
+import { AuthProvider } from "./context/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
 
-// Pages
+// Pages - Core Features
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import Dashboard from "./pages/Dashboard";
-import Incomes from "./pages/Incomes";
-import Expenses from "./pages/Expenses";
+import Income from "./pages/Incomes";
+import Expense from "./pages/Expenses";
 import Rules from "./pages/Rules";
+
+// Pages - Additional Features (can expand later)
 import ManageTransactions from "./pages/ManageTransactions";
 import Events from "./pages/Events";
 import Integrations from "./pages/Integrations";
 import Subscriptions from "./pages/Subscriptions";
 import Settings from "./pages/Settings";
 
+// Configure React Query with sensible defaults
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      refetchOnWindowFocus: false,
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      gcTime: 1000 * 60 * 10, // 10 minutes (formerly cacheTime)
       retry: 1,
+      refetchOnWindowFocus: false,
     },
   },
 });
 
-// Protected Route Component
-const ProtectedRoute: React.FC<{ children: React.ReactElement }> = ({
-  children,
-}) => {
-  const { isAuthenticated, isLoading } = useAuth();
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        Loading...
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
-
-  return children;
-};
-
-function App() {
+export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <Router>
+        <BrowserRouter>
           <Routes>
-            {/* Public Routes */}
+            {/* ======================== */}
+            {/* PUBLIC ROUTES */}
+            {/* ======================== */}
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
 
-            {/* Protected Routes */}
+            {/* ======================== */}
+            {/* PROTECTED ROUTES - CORE */}
+            {/* ======================== */}
             <Route
               path="/dashboard"
               element={
@@ -71,30 +55,25 @@ function App() {
                 </ProtectedRoute>
               }
             />
+
             <Route
-              path="/transactions"
+              path="/income"
               element={
                 <ProtectedRoute>
-                  <ManageTransactions />
+                  <Income />
                 </ProtectedRoute>
               }
             />
+
             <Route
-              path="/incomes"
+              path="/expense"
               element={
                 <ProtectedRoute>
-                  <Incomes />
+                  <Expense />
                 </ProtectedRoute>
               }
             />
-            <Route
-              path="/expenses"
-              element={
-                <ProtectedRoute>
-                  <Expenses />
-                </ProtectedRoute>
-              }
-            />
+
             <Route
               path="/rules"
               element={
@@ -103,6 +82,28 @@ function App() {
                 </ProtectedRoute>
               }
             />
+
+            {/* ======================== */}
+            {/* PROTECTED ROUTES - EXTRA */}
+            {/* ======================== */}
+            <Route
+              path="/transactions"
+              element={
+                <ProtectedRoute>
+                  <ManageTransactions />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/manage-transactions"
+              element={
+                <ProtectedRoute>
+                  <ManageTransactions />
+                </ProtectedRoute>
+              }
+            />
+
             <Route
               path="/events"
               element={
@@ -111,6 +112,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
+
             <Route
               path="/integrations"
               element={
@@ -119,6 +121,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
+
             <Route
               path="/subscriptions"
               element={
@@ -127,6 +130,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
+
             <Route
               path="/settings"
               element={
@@ -136,16 +140,17 @@ function App() {
               }
             />
 
-            {/* Redirect root to dashboard */}
+            {/* ======================== */}
+            {/* FALLBACK ROUTES */}
+            {/* ======================== */}
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
-        </Router>
 
-        {/* Toast Notifications */}
-        <Toaster position="top-right" />
+          {/* Toast Notifications */}
+          <Toaster position="top-right" />
+        </BrowserRouter>
       </AuthProvider>
     </QueryClientProvider>
   );
 }
-
-export default App;

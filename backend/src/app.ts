@@ -12,9 +12,26 @@ import incomeRoutes from "./api/routes/income.routes";
 import ruleRoutes from "./api/routes/rules.routes";
 import expenseRoutes from "./api/routes/expense.routes";
 import paymentDestinationsRouter from "./api/routes/paymentDestinations.routes";
+
 dotenv.config();
 
 const app = express();
+
+// ✅ CORS Configuration
+app.use(
+  cors({
+    origin: [
+      "http://localhost:3000", // Local development
+      "http://localhost:5173", // Vite dev
+      "https://your-frontend-domain.com", // Production
+    ],
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
+
+app.use(express.json());
 
 // ========================
 // MIDDLEWARE
